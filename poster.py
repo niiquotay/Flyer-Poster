@@ -28,6 +28,8 @@ from PIL import Image, ImageOps
 
 from prompts import SYSTEM_PROMPT, USER_PROMPT
 
+APP_URL = "https://www.caliberdesk.com"
+
 ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env", encoding="utf-8-sig")
 PAGES_FILE = ROOT / "facebook-pages.json"
@@ -280,7 +282,7 @@ def make_caption(jpeg, file, client=None, page_name=None):
         else:
             bad = unsupported_facts(caption, flyer_text)
             if not bad:
-                return caption
+                return f"{caption.rstrip()}\n\n{APP_URL}"
             problem = f"caption contained details not found on the flyer: {bad}"
         messages += [
             {"role": "assistant", "content": text or "(empty)"},
