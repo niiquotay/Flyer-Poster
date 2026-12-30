@@ -1,4 +1,4 @@
-:root{color-scheme:light;--bg:#f6f7fb;--panel:#fff;--line:#ececf3;--text:#212137;--muted:#85869a;--subtle:#62647c;--purple:#7938e8;--purple-deep:#6928d6;--lilac:#eee7ff;--yellow:#f4c51d;--orange:#f08d6b;--cyan:#32bfd0;--mono:Consolas,'Courier New',monospace;--sans:'Segoe UI',Arial,sans-serif;--display:'Segoe UI',Arial,sans-serif}
+:root{color-scheme:light;--bg:#f6f7fb;--panel:#fff;--line:#ececf3;--text:#212137;--muted:#85869a;--subtle:#62647c;--purple:#7938e8;--purple-deep:#6928d6;--lilac:#eee7ff;--yellow:#f4c51d;--orange:#f08d6b;--cyan:#32bfd0;--mono:Consolas,'Courier New',monospace;--sans:'Wix Madefor Display','Segoe UI',Arial,sans-serif;--display:'Wix Madefor Display','Segoe UI',Arial,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font:14px var(--sans);min-width:320px}
