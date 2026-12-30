@@ -436,7 +436,7 @@ def post_one(drive, store):
 
     try:
         jpeg = prepare_image(drive.download(f["id"]))
-        captions = [make_caption(jpeg, f, page_name=page["name"]) for page in pages]
+        captions = [APP_URL] * len(pages)
     except Exception as e:
         # Only problems with the flyer itself count towards putting it on hold
         bad_flyer = isinstance(e, (RuntimeError, OSError)) and not isinstance(e, ConnectionError)
@@ -507,15 +507,7 @@ def check(drive, store):
             ok = False
             print(f"Facebook Page: ERROR - {e}")
     
-    # Check Claude API only if using a real key (not demo)
-    api_key = env("ANTHROPIC_API_KEY", "")
-    if api_key and "demo" not in api_key.lower():
-        import anthropic
-        model = env("CLAUDE_MODEL", "claude-sonnet-5-6")
-        anthropic.Anthropic(api_key=api_key).models.retrieve(model)
-        print("Claude API key and model: OK", model)
-    else:
-        print("Claude API key: Demo mode (skipped)")
+    print(f"Post content: {APP_URL}")
     print("ALL CHECKS PASSED" if ok else "SOMETHING NEEDS FIXING (see above)")
     return ok
 
@@ -577,7 +569,7 @@ def main():
                 for name in names:
                     if name:
                         print(f"\nPage: {name}")
-                    print("\n" + make_caption(jpeg, f, page_name=name))
+                    print("\n" + APP_URL)
                 return 0
             for page in target_pages():
                 photo = publish_photo(jpeg, "Hidden test upload", page, published=False)
