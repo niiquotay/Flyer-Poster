@@ -312,14 +312,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 else:
                     queue = [f for f, _, twin in candidates(files, rows) if not twin]
                     counts = {}
+                    attention = []
                     for row in rows.values():
                         status = row.get("status", "unknown")
                         counts[status] = counts.get(status, 0) + 1
+                        if status in ("held", "needs_check"):
+                            attention.append({
+                                "name": row.get("name") or "Unnamed flyer",
+                                "status": status,
+                                "detail": _redact(row.get("error") or "No extra details were recorded."),
+                            })
                     data.update(
                         ready=len(queue),
                         posted=counts.get("posted", 0),
                         held=counts.get("held", 0),
                         needs_check=counts.get("needs_check", 0),
+                        attention=attention,
                     )
                 data["queue"] = [{"id": f["id"], "name": f["name"]} for f in queue]
                 return self._json(data)

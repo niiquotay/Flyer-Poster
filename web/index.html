@@ -101,11 +101,11 @@
                 <div class="stat-value" id="stat-posted">â€”</div>
                 <div class="stat-bottom"></div>
               </article>
-              <article class="stat-card stat-warn">
+              <button class="stat-card stat-warn attention-card" id="attention-card" type="button" aria-haspopup="dialog" aria-controls="attention-modal">
                 <div class="stat-top"><span class="stat-label">ATTENTION</span><span class="stat-symbol">!</span></div>
                 <div class="stat-value" id="stat-attention">â€”</div>
                 <div class="stat-bottom"><span id="stat-held">â€”</span> held <span class="separator">Â·</span> <span id="stat-check">â€”</span> check</div>
-              </article>
+              </button>
             </div>
             <p class="drive-message" id="queue-message">Loading queueâ€¦</p>
             <div class="queue-grid" id="queue-grid"></div>
@@ -195,6 +195,15 @@
       <p id="schedule-confirm-summary"></p>
       <div class="modal-note"><span>!</span> Scheduled posts are public. The computer must be on or asleep.</div>
       <div class="modal-actions"><button class="button button-quiet" id="cancel-schedule" type="button">Cancel</button><button class="button button-primary" id="confirm-schedule" type="button">Enable schedule</button></div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="attention-modal" hidden>
+    <section class="confirm-dialog attention-dialog" role="dialog" aria-modal="true" aria-labelledby="attention-title">
+      <button class="modal-close" id="attention-modal-close" type="button" aria-label="Close details">×</button>
+      <div class="eyebrow">OVERVIEW</div>
+      <h2 id="attention-title">Items needing attention</h2>
+      <p id="attention-empty">No items currently need attention.</p>
+      <div class="attention-list" id="attention-list"></div>
     </section>
   </div>
   <div class="modal-backdrop" id="flyer-preview-modal" hidden>

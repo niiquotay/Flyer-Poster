@@ -11,7 +11,9 @@ const modal = $("#confirm-modal");
 const resultModal = $("#action-result-modal");
 const scheduleModal = $("#schedule-confirm-modal");
 const flyerModal = $("#flyer-preview-modal");
+const attentionModal = $("#attention-modal");
 const toast = $("#toast");
+let attentionItems = [];
 let pollTimer;
 let toastTimer;
 let pendingSchedule;
@@ -54,6 +56,7 @@ async function loadStatus() {
     $("#stat-held").textContent = data.held ?? "â€”";
     $("#stat-check").textContent = data.needs_check ?? "â€”";
     $("#stat-attention").textContent = history ? data.held + data.needs_check : "â€”";
+    attentionItems = data.attention || [];
     $("#updated-at").textContent = `UPDATED ${prettyTime(data.updated_at)}`;
     banner.classList.toggle("status-error", !history);
     renderQueue(data.queue, history);
@@ -69,6 +72,37 @@ async function loadStatus() {
     $("#refresh-button").disabled = false;
   }
 }
+
+function openAttentionDetails() {
+  const list = $("#attention-list");
+  list.replaceChildren();
+  $("#attention-empty").hidden = attentionItems.length > 0;
+  for (const item of attentionItems) {
+    const card = document.createElement("article");
+    card.className = "attention-item";
+    const title = document.createElement("h3");
+    title.textContent = item.name;
+    const status = document.createElement("strong");
+    status.textContent = item.status === "needs_check" ? "Needs check" : "Held";
+    const detail = document.createElement("p");
+    detail.textContent = item.detail;
+    const next = document.createElement("p");
+    next.className = "attention-next";
+    next.textContent = item.status === "needs_check"
+      ? "Check the Facebook Page for this flyer before retrying. If it is live, resolve the record before posting again; if it is not live, clear the unresolved record to allow a retry."
+      : "Review this flyer and its posting history before clearing the hold.";
+    card.append(title, status, detail, next);
+    list.append(card);
+  }
+  attentionModal.hidden = false;
+  $("#attention-modal-close").focus();
+}
+
+$("#attention-card").addEventListener("click", openAttentionDetails);
+$("#attention-modal-close").addEventListener("click", () => { attentionModal.hidden = true; });
+attentionModal.addEventListener("click", (event) => {
+  if (event.target === attentionModal) attentionModal.hidden = true;
+});
 
 function flyerCard(file) {
   const card = document.createElement("button");
@@ -480,6 +514,7 @@ document.addEventListener("keydown", (event) => {
   if (!resultModal.hidden) resultModal.hidden = true;
   if (!scheduleModal.hidden) closeScheduleModal();
   if (!flyerModal.hidden) closeFlyerPreview();
+  if (!attentionModal.hidden) attentionModal.hidden = true;
 });
 
 loadStatus();
