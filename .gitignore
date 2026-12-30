@@ -1,0 +1,11 @@
+﻿.env
+service-account.json
+.venv/
+logs/
+__pycache__/
+dashboard-schedule.json
+dashboard-schedule.tmp
+facebook-pages.json
+flyer-history.sqlite3
+flyer-history.sqlite3-shm
+flyer-history.sqlite3-wal
