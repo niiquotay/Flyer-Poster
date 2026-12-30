@@ -147,7 +147,12 @@ def _run_action(action):
         )
         output = _redact((result.stdout + "\n" + result.stderr).strip())[-8000:]
         status = "succeeded" if result.returncode == 0 else "failed"
-        message = "Finished successfully." if result.returncode == 0 else "The run failed. See details below."
+        message = (
+            "Facebook confirmed the post successfully."
+            if action == "publish" and result.returncode == 0
+            else "Finished successfully." if result.returncode == 0
+            else "The run failed. See details below."
+        )
     except subprocess.TimeoutExpired:
         status, message, output = "failed", "The run exceeded the 15-minute limit.", ""
     except OSError as error:

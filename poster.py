@@ -470,6 +470,9 @@ def post_one(drive, store):
 
     # Once any Page has the flyer it is never picked again, which avoids duplicate posts
     store.save(f["id"], status="published", fb_post_id=",".join(post_ids), posted_at=now_iso())
+    print(f"SUCCESS: Facebook confirmed the flyer post on {len(post_ids)} Page(s).")
+    for post_id in post_ids:
+        print(f"Facebook post ID: {post_id}")
     if problems:
         notify("Flyer missed some Pages",
                f"{f['name']} was posted, but not confirmed everywhere. {problems}")

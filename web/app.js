@@ -142,7 +142,10 @@ async function pollJob() {
       if (job.action === "publish") {
         loadStatus();
         loadPosts();
+        showToast(job.message || "Facebook confirmed the post successfully.");
       }
+    } else if (job.status === "failed" && job.action === "publish") {
+      showToast(job.message || "Facebook did not confirm the post. See run details.");
     }
   } catch {
     showToast("Could not check the run status.");
@@ -345,7 +348,7 @@ function postCard(post) {
   if (post.full_picture) {
     const image = document.createElement("img");
     image.src = post.full_picture;
-    image.alt = "";
+    image.alt = post.message ? `Flyer image from Facebook post: ${post.message}` : "Flyer image posted to Facebook";
     image.loading = "lazy";
     card.append(image);
   }
