@@ -292,8 +292,6 @@ function setDriveMessage(message, isError = false) {
 
 async function loadFlyers(folder = $("#folder-select").value) {
   const request = ++flyerRequest;
-  const grid = $("#flyer-grid");
-  grid.replaceChildren();
   setDriveMessage("Loading flyersâ€¦");
   try {
     const response = await fetch(`/api/flyers?folder=${encodeURIComponent(folder)}`, { cache: "no-store" });
@@ -305,7 +303,6 @@ async function loadFlyers(folder = $("#folder-select").value) {
       return;
     }
     setDriveMessage(`${data.files.length} flyer${data.files.length === 1 ? "" : "s"} in ${folder === "active" ? "Active" : "Posted"}.`);
-    data.files.forEach((file) => grid.append(flyerCard(file)));
   } catch (error) {
     if (request === flyerRequest) setDriveMessage(error.message, true);
   }
