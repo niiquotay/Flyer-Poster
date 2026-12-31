@@ -91,11 +91,53 @@ function openAttentionDetails() {
     next.textContent = item.status === "needs_check"
       ? "Check the Facebook Page for this flyer before retrying. If it is live, resolve the record before posting again; if it is not live, clear the unresolved record to allow a retry."
       : "Review this flyer and its posting history before clearing the hold.";
-    card.append(title, status, detail, next);
+    const actions = document.createElement("div");
+    actions.className = "attention-actions";
+    if (item.status === "needs_check") {
+      actions.append(
+        attentionAction(item, "posted", "Mark posted", true),
+        attentionAction(item, "retry", "Clear and retry", true),
+      );
+    } else {
+      actions.append(attentionAction(item, "retry", "Release hold", true));
+    }
+    card.append(title, status, detail, next, actions);
     list.append(card);
   }
-  attentionModal.hidden = false;
-  $("#attention-modal-close").focus();
+  if (attentionModal.hidden) {
+    attentionModal.hidden = false;
+    $("#attention-modal-close").focus();
+  }
+}
+
+function attentionAction(item, resolution, label, needsConfirm = false) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "button button-quiet";
+  button.textContent = label;
+  button.addEventListener("click", async () => {
+    const prompt = resolution === "posted"
+      ? `Confirm ${item.name} is visible on Facebook? It will be marked as posted and moved to Posted.`
+      : `Clear the attention record for ${item.name} and allow it to be selected for another post?`;
+    if (needsConfirm && !window.confirm(prompt)) return;
+    button.disabled = true;
+    try {
+      const response = await fetch("/api/attention/resolve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: item.id, resolution }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not resolve this item.");
+      await loadStatus();
+      openAttentionDetails();
+      showToast(data.message);
+    } catch (error) {
+      button.disabled = false;
+      showToast(error.message);
+    }
+  });
+  return button;
 }
 
 $("#attention-card").addEventListener("click", openAttentionDetails);

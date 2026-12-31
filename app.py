@@ -318,6 +318,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         counts[status] = counts.get(status, 0) + 1
                         if status in ("held", "needs_check"):
                             attention.append({
+                                "id": row.get("drive_file_id"),
                                 "name": row.get("name") or "Unnamed flyer",
                                 "status": status,
                                 "detail": _redact(row.get("error") or "No extra details were recorded."),
@@ -340,6 +341,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return self._json({"error": "Local requests only."}, 403)
         route = urlparse(self.path).path
         limits = {"/api/actions": 1024, "/api/schedule": 1024,
+                  "/api/attention/resolve": 1024,
                   "/api/upload": MAX_UPLOAD_REQUEST_BYTES}
         if route not in limits:
             return self._json({"error": "Not found."}, 404)
@@ -354,6 +356,37 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 raise ValueError("Invalid request.")
         except (ValueError, json.JSONDecodeError):
             return self._json({"error": "Invalid request."}, 400)
+
+        if route == "/api/attention/resolve":
+            file_id = body.get("id")
+            resolution = body.get("resolution")
+            if not isinstance(file_id, str) or not file_id or resolution not in ("posted", "retry"):
+                return self._json({"error": "Choose a valid attention item and resolution."}, 400)
+            try:
+                from poster import Drive, Store, now_iso
+
+                store = Store()
+                row = store.flyers().get(file_id)
+                if not row or row.get("status") not in ("held", "needs_check"):
+                    return self._json({"error": "This item no longer needs attention. Refresh the dashboard."}, 409)
+                if resolution == "posted":
+                    if row.get("status") != "needs_check":
+                        return self._json({"error": "Only an unresolved post can be marked as posted."}, 400)
+                    drive = Drive()
+                    try:
+                        drive.file(file_id)
+                    except FileNotFoundError:
+                        pass
+                    else:
+                        drive.move_to_posted(file_id)
+                    store.save(file_id, status="posted", posted_at=now_iso(), error=None)
+                    message = "Marked as posted and cleared from Attention."
+                else:
+                    store.save(file_id, status="failed", error=None)
+                    message = "Cleared from Attention and released for retry."
+                return self._json({"message": message})
+            except Exception as error:
+                return self._json({"error": _redact(str(error))}, 503)
 
         if route == "/api/actions":
             action = body.get("action")
