@@ -15,7 +15,7 @@ button{font:inherit}
 .nav-link:hover{background:#ffffff20;color:#fff}
 .nav-link.active{background:#fff;color:#7335dc;box-shadow:0 5px 15px #4815a738}
 .nav-link>span:not(.nav-icon){display:none}
-.nav-icon{width:22px;text-align:center;font-size:19px;color:inherit;line-height:1}
+.nav-icon{width:auto;min-width:100%;text-align:center;font-size:8px;font-weight:700;letter-spacing:.15px;color:inherit;line-height:1}
 .nav-dot{position:absolute;right:8px;top:8px;width:5px;height:5px;background:#baf3ed;border-radius:50%}
 .nav-link.active .nav-dot{background:#8c55e7}
 .sidebar-bottom{margin-top:auto;width:100%}
@@ -120,7 +120,7 @@ h2{font:700 14px/1.25 var(--display);letter-spacing:-.35px;margin-top:5px}
 .stat-warn{background:#32bfd0;color:#18323a}
 .stat-top{display:flex;justify-content:space-between;align-items:center;gap:5px}
 .stat-label{font:600 7px var(--mono);letter-spacing:.55px;opacity:.82}
-.stat-symbol{width:20px;height:20px;border-radius:7px;background:#ffffff25;display:grid;place-items:center;font-size:10px}
+.stat-symbol{width:20px;height:20px;border-radius:7px;background:#ffffff25;display:grid;place-items:center;font-size:7px;font-weight:700}
 .stat-card:nth-child(2) .stat-symbol,.stat-warn .stat-symbol{background:#ffffff67}
 .stat-value{font:750 24px/1 var(--display);letter-spacing:-1px;margin:10px 0 6px}
 .stat-bottom{display:flex;align-items:center;gap:5px;font-size:8px;opacity:.82;white-space:nowrap}

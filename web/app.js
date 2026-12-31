@@ -1,6 +1,6 @@
-﻿const actionLabels = {
+const actionLabels = {
   check: "Setup check",
-  preview: "Caption preview",
+  preview: "Post link preview",
   "test-publish": "Hidden photo upload test",
   "test-alert": "Test alert",
   publish: "Publish a flyer",
@@ -32,7 +32,7 @@ function showToast(message) {
 }
 
 function prettyTime(iso) {
-  if (!iso) return "â€”";
+  if (!iso) return "Loading";
   return new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 }
 
@@ -48,14 +48,14 @@ async function loadStatus() {
       ? "Your flyer workspace is connected"
       : "Local folders connected, posting history unavailable";
     $("#connection-detail").textContent = history
-      ? `${data.ready} flyer${data.ready === 1 ? "" : "s"} ready Â· ${data.active_images} image${data.active_images === 1 ? "" : "s"} in Active`
+      ? `${data.ready} flyer${data.ready === 1 ? "" : "s"} ready  |  ${data.active_images} image${data.active_images === 1 ? "" : "s"} in Active`
       : `Posting history unavailable: ${data.history_error}`;
-    $("#stat-ready").textContent = data.ready ?? "â€”";
+    $("#stat-ready").textContent = data.ready ?? "Loading";
     $("#stat-active").textContent = data.active_images;
-    $("#stat-posted").textContent = data.posted ?? "â€”";
-    $("#stat-held").textContent = data.held ?? "â€”";
-    $("#stat-check").textContent = data.needs_check ?? "â€”";
-    $("#stat-attention").textContent = history ? data.held + data.needs_check : "â€”";
+    $("#stat-posted").textContent = data.posted ?? "Loading";
+    $("#stat-held").textContent = data.held ?? "Loading";
+    $("#stat-check").textContent = data.needs_check ?? "Loading";
+    $("#stat-attention").textContent = history ? data.held + data.needs_check : "Loading";
     attentionItems = data.attention || [];
     $("#updated-at").textContent = `UPDATED ${prettyTime(data.updated_at)}`;
     banner.classList.toggle("status-error", !history);
@@ -195,14 +195,14 @@ function renderJob(job) {
   }
   const title = actionLabels[job.action] || "Flyer action";
   const output = job.output ? `<pre class="job-output"></pre>` : "";
-  body.innerHTML = `<div class="job-content"><div class="job-message"><strong>${title}</strong> Â· ${job.message || ""}${job.finished_at ? ` <span class="banner-time">Â· ${prettyTime(job.finished_at)}</span>` : ""}</div>${output}</div>`;
+  body.innerHTML = `<div class="job-content"><div class="job-message"><strong>${title}</strong>  |  ${job.message || ""}${job.finished_at ? ` <span class="banner-time"> |  ${prettyTime(job.finished_at)}</span>` : ""}</div>${output}</div>`;
   const pre = body.querySelector("pre");
   if (pre) pre.textContent = job.output;
   if (job.action === "preview") {
     resultModal.hidden = false;
     $("#action-result-message").textContent = running
-      ? "Generating a captionâ€¦"
-      : job.status === "succeeded" ? "Caption ready." : job.message || "Preview failed.";
+      ? "Preparing the post link preview..."
+      : job.status === "succeeded" ? "Post link preview ready." : job.message || "Preview failed.";
     $("#action-result-output").textContent = job.output || (running ? "" : job.message || "");
   }
 }
@@ -231,7 +231,7 @@ async function pollJob() {
 async function runAction(action, confirmed = false) {
   setRunning(true);
   if (action !== "preview") resultModal.hidden = true;
-  renderJob({ status: "queued", action, message: "Startingâ€¦" });
+  renderJob({ status: "queued", action, message: "Starting..." });
   try {
     const response = await fetch("/api/actions", {
       method: "POST",
@@ -331,7 +331,7 @@ scheduleModal.addEventListener("click", (event) => {
 async function submitSchedule(action, fields = {}) {
   $("#schedule-start").disabled = true;
   $("#schedule-stop").disabled = true;
-  setScheduleMessage(action === "start" ? "Enabling the scheduleâ€¦" : "Stopping the scheduleâ€¦");
+  setScheduleMessage(action === "start" ? "Enabling the schedule..." : "Stopping the schedule...");
   try {
     const response = await fetch("/api/schedule", {
       method: "POST",
@@ -368,7 +368,7 @@ function setDriveMessage(message, isError = false) {
 
 async function loadFlyers(folder = $("#folder-select").value) {
   const request = ++flyerRequest;
-  setDriveMessage("Loading flyersâ€¦");
+  setDriveMessage("Loading flyers...");
   try {
     const response = await fetch(`/api/flyers?folder=${encodeURIComponent(folder)}`, { cache: "no-store" });
     const data = await response.json();
@@ -423,7 +423,7 @@ function postCard(post) {
   link.target = "_blank";
   link.rel = "noopener noreferrer";
   const when = post.created_time ? new Date(post.created_time).toLocaleString() : "Open post";
-  link.textContent = `Facebook post · ${when} ↗`;
+  link.textContent = `Facebook post  |  ${when} `;
   return link;
 }
 
@@ -437,7 +437,7 @@ async function loadPosts() {
     message.textContent = "No Facebook Page connected.";
     return;
   }
-  message.textContent = "Loading postsâ€¦";
+  message.textContent = "Loading posts...";
   try {
     const response = await fetch(`/api/posts?page=${encodeURIComponent(pageId)}`, { cache: "no-store" });
     const data = await response.json();
@@ -510,7 +510,7 @@ $("#upload-input").addEventListener("change", async (event) => {
   try {
     for (let index = 0; index < files.length; index += 1) {
       const file = files[index];
-      setDriveMessage(`Uploading ${file.name} (${index + 1} of ${files.length})â€¦`);
+      setDriveMessage(`Uploading ${file.name} (${index + 1} of ${files.length})...`);
       const data = encodeBase64(new Uint8Array(await file.arrayBuffer()));
       const response = await fetch("/api/upload", {
         method: "POST",

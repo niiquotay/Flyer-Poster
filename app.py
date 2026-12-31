@@ -131,7 +131,7 @@ def _run_action(action):
             action=action,
             started_at=started_at,
             finished_at=None,
-            message="Working…",
+            message="Working...",
             output="",
         )
     try:
@@ -397,7 +397,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return self._json({"error": "Another action is already running."}, 409)
 
             with _state_lock:
-                _job.update(status="queued", action=action, message="Starting…", output="")
+                _job.update(status="queued", action=action, message="Starting...", output="")
             thread = threading.Thread(target=_run_action, args=(action,), daemon=True)
             thread.start()
             return self._json({"accepted": True, "action": action}, 202)
