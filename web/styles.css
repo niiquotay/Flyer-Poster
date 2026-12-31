@@ -203,11 +203,8 @@ h2{font:700 14px/1.25 var(--display);letter-spacing:-.35px;margin-top:5px}
 .posts-panel{padding:21px;margin-top:18px}
 .posts-panel select{height:46px;max-width:240px;border:1px solid #e6e4ee;border-radius:9px;background:#fff;padding:0 12px;font:14px var(--sans)}
 .post-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:13px;margin-top:17px}
-.post-card{display:flex;flex-direction:column;gap:8px;min-width:0;border:1px solid #e9e7f0;border-radius:12px;padding:10px}
-.post-card img{width:100%;height:220px;object-fit:contain;border-radius:7px;background:#f4f2f8}
-.post-card time{color:#77778c;font-size:12px}
-.post-card p{font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;max-height:126px;overflow:auto}
-.post-card a{margin-top:auto;color:#682dd0;font-size:13px;font-weight:650}
+.post-link{display:block;min-width:0;padding:12px;border:1px solid #e9e7f0;border-radius:10px;color:#682dd0;font-size:13px;font-weight:650;text-decoration:none;overflow-wrap:anywhere}
+.post-link:hover,.post-link:focus-visible{border-color:#b9a2eb;background:#faf8ff;text-decoration:underline}
 @media(max-width:560px){.posts-panel{padding:15px 12px}.posts-panel .panel-heading{align-items:flex-start;flex-direction:column}}
 
 body{font-size:14px}

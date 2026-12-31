@@ -286,10 +286,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if not page:
                     return self._json({"error": "Choose a connected Facebook Page."}, 400)
                 result = graph_get(page, f"{page['id']}/published_posts", limit=12,
-                                   fields="id,message,created_time,permalink_url,full_picture")
+                                   fields="created_time,permalink_url")
                 return self._json({"posts": [
-                    {key: post.get(key) for key in
-                     ("id", "message", "created_time", "permalink_url", "full_picture")}
+                    {key: post.get(key) for key in ("created_time", "permalink_url")}
                     for post in result.get("data", [])
                 ]})
             except Exception as error:

@@ -416,29 +416,15 @@ async function loadPages() {
 }
 
 function postCard(post) {
-  const card = document.createElement("article");
-  card.className = "post-card";
-  if (post.full_picture) {
-    const image = document.createElement("img");
-    image.src = post.full_picture;
-    image.alt = post.message ? `Flyer image from Facebook post: ${post.message}` : "Flyer image posted to Facebook";
-    image.loading = "lazy";
-    card.append(image);
-  }
-  const time = document.createElement("time");
-  time.textContent = new Date(post.created_time).toLocaleString();
-  const text = document.createElement("p");
-  text.textContent = post.message || "(No caption)";
-  card.append(time, text);
-  if (post.permalink_url?.startsWith("https://www.facebook.com/")) {
-    const link = document.createElement("a");
-    link.href = post.permalink_url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = "View on Facebook â†—";
-    card.append(link);
-  }
-  return card;
+  if (!post.permalink_url?.startsWith("https://www.facebook.com/")) return null;
+  const link = document.createElement("a");
+  link.className = "post-link";
+  link.href = post.permalink_url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  const when = post.created_time ? new Date(post.created_time).toLocaleString() : "Open post";
+  link.textContent = `Facebook post · ${when} ↗`;
+  return link;
 }
 
 async function loadPosts() {
@@ -457,8 +443,9 @@ async function loadPosts() {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Could not load posts.");
     if (request !== postsRequest) return;
-    message.textContent = data.posts.length ? "Latest posts on this Page." : "No posts on this Page yet.";
-    $("#post-grid").replaceChildren(...data.posts.map(postCard));
+    const links = data.posts.map(postCard).filter(Boolean);
+    message.textContent = links.length ? `${links.length} recent Facebook post links.` : "No post links available for this Page.";
+    $("#post-grid").replaceChildren(...links);
   } catch (error) {
     if (request !== postsRequest) return;
     message.textContent = error.message;
